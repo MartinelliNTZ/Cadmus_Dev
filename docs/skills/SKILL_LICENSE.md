@@ -396,7 +396,7 @@ divide_points_by_strips = Tool(
 
 ## 📦 build_distribution.py
 
-O script `build_distribution.py` compila e empacota módulos em um arquivo `.dist`.
+O script `build_distribution.py` compila e empacota módulos em arquivos `.dist` e gera o ZIP final dentro de `dist/`.
 
 ### Módulos no MODULES (compilados e empacotados)
 
@@ -506,3 +506,4 @@ ReportMetadataPlugin.execute_tool()
 | 2026-08-07 | 5.2.0 | Adicionada constante `ENABLE_REGISTRY` no RegistryManager (padrão `False`); quando `False`, nenhuma requisição ao servidor é feita e todas as features ficam liberadas; documentado na skill |
 | 2026-11-24 | 5.3.0 | Downloader de Imagens de Satélite marcado com `registry_level=3` e incluído, junto de seus módulos dedicados, no mesmo fluxo `MODULES` de compilação e remoção usado pelas ferramentas premium existentes |
 | 2026-11-24 | 5.4.0 | `DeveloperTestTool.py` incluído no mesmo fluxo `MODULES` de compilação e remoção; a ferramenta já permanece protegida por `registry_level=3` no `ToolRegistry` |
+| 2026-12-02 | 5.5.0 | Artefatos `.dist` e `.zip` do `build_distribution.py` centralizados em `dist/`, com migração automática de saídas legadas |

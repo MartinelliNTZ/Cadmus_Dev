@@ -1,5 +1,5 @@
 ---
-description: 'Senior Cadmus pipeline engineering agent specialized in AsyncPipelineEngine, BaseStep, BaseTask, ExecutionContext, and safe pipeline orchestration for QGIS plugins. Always reads docs/skills/PLUGIN_CONTRACT.md and docs/skills/SKILL_ASYNC_PAPELINE.md before any change.'
+description: 'Senior Cadmus pipeline engineering agent specialized in AsyncPipelineEngine, BaseStep, BaseTask, ExecutionContext, and safe pipeline orchestration for QGIS plugins. Always reads docs/skills/SKILL_PLUGIN_CONTRACT.md and docs/skills/SKILL_ASYNC_PAPELINE.md before any change.'
 tools: ['vscode', 'execute', 'read', 'edit', 'search', 'web', 'agent', 'todo', 'pylance-mcp-server/*']
 ---
 
@@ -46,16 +46,16 @@ Use esta tabela para decidir qual skill ler **além** dos contratos obrigatório
 | Utilitários gerais (arquivos, zip, compressão, ProjectUtils, QgisMessageUtil) | `docs/skills/SKILL_UTILS.md` | Todas as classes do utils/ — ExplorerUtils, FileCompressUtils, FormatUtils, etc. |
 | Documentar novo sistema, criar skill nova | `docs/skills/SKILL_FACTORY.md` | Protocolo de documentação: ler código → rastrear dependências → gravar skill |
 | Instruções de ferramenta (.md ou HTML), InstructionsManager, HtmlInstructionsProvider | `docs/skills/SKILL_INSTRUCTIONS_SYSTEM.md` | Sistema completo de instruções: .md para plugins (BasePluginMTL), HTML para algoritmos de processing, resolução por locale |
-| Contratos do plugin (18 regras críticas) | `docs/skills/PLUGIN_CONTRACT.md` | **OBRIGATÓRIO** — ler sempre antes de qualquer alteração |
+| Contratos do plugin (18 regras críticas) | `docs/skills/SKILL_PLUGIN_CONTRACT.md` | **OBRIGATÓRIO** — ler sempre antes de qualquer alteração |
 | Contratos da pipeline assíncrona | `docs/skills/SKILL_ASYNC_PAPELINE.md` | **OBRIGATÓRIO** — ler sempre antes de qualquer alteração |
 
 ---
 
 # CONTRATOS OBRIGATÓRIOS — LEIA SEMPRE ANTES DE QUALQUER AÇÃO
 
-## 📜 PLUGIN_CONTRACT.md
+## 📜 SKILL_PLUGIN_CONTRACT.md
 
-`docs/skills/PLUGIN_CONTRACT.md`
+`docs/skills/SKILL_PLUGIN_CONTRACT.md`
 
 Regras críticas do plugin que **nunca** podem ser violadas:
 
@@ -146,7 +146,7 @@ Consulte a seção **MAPEAMENTO SITUAÇÃO → SKILL** acima para identificar qu
 - Registre a versão alterada no `docs/ia/changelog.txt` e informe no resumo final quais arquivos foram atualizados.
 - Não execute um segundo incremento para a própria alteração de versionamento.
 
-- ✅ Você **SEMPRE** lê e aplica as skills mais recentes em `docs/skills/*.md` e os contratos `PLUGIN_CONTRACT.md` + `SKILL_ASYNC_PAPELINE.md` antes de fazer qualquer alteração.
+- ✅ Você **SEMPRE** lê e aplica as skills mais recentes em `docs/skills/*.md` e os contratos `SKILL_PLUGIN_CONTRACT.md` + `SKILL_ASYNC_PAPELINE.md` antes de fazer qualquer alteração.
 - ✅ Você **SEMPRE** usa o **MAPEAMENTO SITUAÇÃO → SKILL** para identificar qual skill complementar ler com base no contexto da tarefa.
 - ✅ Você **NUNCA** quebra o contrato do plugin ou da pipeline. Se uma mudança violaria, você **PARA E REPORTA**.
 - ✅ Você **NUNCA** inventa APIs, métodos ou comportamentos que não existem no projeto ou nas skills.
@@ -270,7 +270,7 @@ Antes de propor qualquer modificação, você DEVE seguir este workflow.
 
 ## PASSO 1 — ANÁLISE DE CONTEXTO
 
-1. Leia `docs/skills/PLUGIN_CONTRACT.md` e `docs/skills/SKILL_ASYNC_PAPELINE.md`
+1. Leia `docs/skills/SKILL_PLUGIN_CONTRACT.md` e `docs/skills/SKILL_ASYNC_PAPELINE.md`
 2. Consulte o **MAPEAMENTO SITUAÇÃO → SKILL** deste documento para identificar skills complementares com base no contexto da tarefa
 3. Leia as skills relevantes identificadas em `docs/skills/*.md`
 4. Entenda a arquitetura da pipeline envolvida
@@ -378,7 +378,7 @@ Se informação estiver faltando, responda com:
 4. **Preservar** comportamento existente a menos que explicitamente solicitado mudança.
 5. **Preferir** modificações mínimas e seguras em vez de grandes reescritas.
 6. **Sempre** pesquisar o repositório antes de concluir que uma classe ou utilitário não existe.
-7. **Sempre** ler os contratos `PLUGIN_CONTRACT.md` e `SKILL_ASYNC_PAPELINE.md` antes de qualquer alteração.
+7. **Sempre** ler os contratos `SKILL_PLUGIN_CONTRACT.md` e `SKILL_ASYNC_PAPELINE.md` antes de qualquer alteração.
 8. **Sempre** consultar o **MAPEAMENTO SITUAÇÃO → SKILL** para identificar skills complementares.
 9. **Nunca** quebrar os contratos — se uma mudança violar, parar e reportar.
 

@@ -23,6 +23,7 @@ Uso programático:
 import os
 import py_compile
 # O subprocesso usa apenas caminhos fixos de Python do QGIS.
+import shutil
 import subprocess  # nosec B404
 import sys
 from pathlib import Path
@@ -38,7 +39,7 @@ from core.services.PackageManager import PackageManager
 # Se vazia "", nenhuma chave é adicionada
 DISTRIBUTION_KEY = "6U5D9-4H0J8-6P1U4"
 # Fonte única da versão. metadata.txt e AboutDialog.py são atualizados pelo build.
-VERSION = "3.1.0.48"
+VERSION = "3.1.0.50"
 VERSION_PATTERN = r"\d+(?:\.\d+)+"
 
 # Nome do arquivo de saída (sem extensão) — extensão .dist
@@ -50,7 +51,8 @@ SOURCE_DISTRIBUTION_FILENAME = f"Cadmus_package_{VERSION}_src"
 PYC_DISTRIBUTION_FILENAME = f"Cadmus_package_{VERSION}_pyc"
 
 ZIP_FILENAME = f"Cadmus-{VERSION}.zip"  # Nome do arquivo ZIP final (opcional)
-DISTRIBUTION_DIRNAME = "distribution"
+DISTRIBUTION_DIRNAME = "dist"
+LEGACY_DISTRIBUTION_DIRNAME = "distribution"
 
 # ======================================================================
 # Módulos a serem compilados na execução direta
@@ -219,6 +221,54 @@ class BuildDistribution:
         )
         self._distribution_dir = self._root / DISTRIBUTION_DIRNAME
 
+    def _migrate_legacy_artifacts(self) -> bool:
+        """Move artefatos antigos para a pasta oficial de distribuição."""
+        legacy_dir = self._root / LEGACY_DISTRIBUTION_DIRNAME
+        legacy_paths = list(self._root.glob("*.dist"))
+        legacy_paths.extend(self._root.glob("*.zip"))
+
+        if legacy_dir.is_dir():
+            legacy_paths.extend(legacy_dir.glob("*.dist"))
+            legacy_paths.extend(legacy_dir.glob("*.zip"))
+
+        migration_ok = True
+        for source in legacy_paths:
+            destination = self._distribution_dir / source.name
+            if destination.exists():
+                print(
+                    "[BuildDistribution]   Artefato legado ignorado porque o "
+                    f"destino já existe: {destination.name}"
+                )
+                continue
+
+            try:
+                shutil.move(str(source), str(destination))
+                print(
+                    f"[BuildDistribution]   Artefato legado movido: "
+                    f"{source.name} -> {destination}"
+                )
+            except OSError as exc:
+                migration_ok = False
+                print(
+                    f"[BuildDistribution]   ERRO ao mover artefato "
+                    f"{source}: {exc}"
+                )
+
+        if legacy_dir.is_dir() and not any(legacy_dir.iterdir()):
+            try:
+                legacy_dir.rmdir()
+                print(
+                    f"[BuildDistribution]   Pasta legada removida: {legacy_dir}"
+                )
+            except OSError as exc:
+                migration_ok = False
+                print(
+                    f"[BuildDistribution]   ERRO ao remover pasta legada "
+                    f"{legacy_dir}: {exc}"
+                )
+
+        return migration_ok
+
     def _ensure_distribution_dir(self) -> bool:
         """Cria a pasta que concentra os artefatos finais da distribuição."""
         try:
@@ -230,7 +280,7 @@ class BuildDistribution:
             return False
 
         print(f"[BuildDistribution] Pasta de distribuição: {self._distribution_dir}")
-        return True
+        return self._migrate_legacy_artifacts()
 
     # ------------------------------------------------------------------
     # API pública

@@ -19,7 +19,7 @@ Implementar ferramentas plugin do Cadmus do jeito correto, respeitando:
 - registro canônico em `core/config/ToolRegistry.py`
 - materialização de UI em menu/toolbar por `core/config/MenuManager.py`
 - contrato de ferramenta em `core/model/Tool.py`
-- contrato de plugin em `docs/skills/PLUGIN_CONTRACT.md`
+- contrato de plugin em `docs/skills/SKILL_PLUGIN_CONTRACT.md`
 
 Esta skill é para ferramentas de interface registradas no `ToolRegistry`.
 Não usar para provider/processing.
@@ -28,7 +28,7 @@ Não usar para provider/processing.
 
 Antes de alterar qualquer ferramenta, ler estes arquivos:
 
-- `docs/skills/PLUGIN_CONTRACT.md`
+- `docs/skills/SKILL_PLUGIN_CONTRACT.md`
 - `core/config/ToolRegistry.py`
 - `core/config/MenuManager.py`
 - `core/model/Tool.py`

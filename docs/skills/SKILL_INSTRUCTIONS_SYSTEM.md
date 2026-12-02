@@ -4,7 +4,7 @@ description: >
   Agente especializado no sistema de instruções do Cadmus, que gerencia dois tipos de conteúdo:
   (1) arquivos .md em resources/instructions/<locale>/ resolvidos via InstructionsManager,
   (2) instruções HTML dinâmicas via HtmlInstructionsProvider + módulos HtmlInstructions_<locale>.py.
-  Leia docs/skills/PLUGIN_CONTRACT.md antes de qualquer alteração.
+  Leia docs/skills/SKILL_PLUGIN_CONTRACT.md antes de qualquer alteração.
 ---
 
 # Sistema de Instruções do Cadmus

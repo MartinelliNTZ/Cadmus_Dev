@@ -1,3 +1,14 @@
+[3.1.0.50][02/12/2026] Correção do caminho do contrato obrigatório:
+   - Todas as instruções operacionais passaram a apontar para `docs/skills/SKILL_PLUGIN_CONTRACT.md`.
+   - Referências históricas em `docs/ia/ChangeOld` foram preservadas sem alteração.
+   - Versão de distribuição incrementada de `3.1.0.49` para `3.1.0.50` somente em `build_distribution.py`.
+
+[3.1.0.49][02/12/2026] Organização dos artefatos de distribuição e limpeza dos binários locais:
+   - O BuildDistribution passou a usar `dist/` como pasta oficial para arquivos `.dist` e `.zip`.
+   - Artefatos antigos na raiz ou em `distribution/` são migrados automaticamente para `dist/`.
+   - Removidos os binários Cython locais (incluindo builds `cp39`) e os caches/bytecodes gerados do workspace; os módulos `.py` permanecem como fonte do plugin.
+   - A regra de versionamento foi aplicada somente em `build_distribution.py`, com os arquivos derivados sincronizados pelo build oficial.
+
 [3.1.0.48][26/11/2026 13:32] Ajuste da compatibilidade dos nomes de campos vetoriais:
    - Preferências sem nomes novos agora exibem os padrões `area` e `area_eli`.
    - Sufixos antigos são convertidos em memória para `area` + sufixo ao abrir as configurações.

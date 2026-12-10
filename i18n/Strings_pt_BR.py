@@ -297,6 +297,16 @@ class Strings_pt_BR:
         "informados. Separe múltiplos tokens por ponto e vírgula."
     )
     FILE_NAME_EXCLUDE_TOKENS_PLACEHOLDER = "Ex.: QA;TEMP"
+    FILE_NAME_INCLUDE_ALL_TOKENS = "Buscar com E (todos os tokens)"
+    FILE_NAME_INCLUDE_ALL_TOKENS_DESC = (
+        "Quando marcado, o arquivo precisa conter todos os tokens de busca. "
+        "Desmarcado, basta conter pelo menos um."
+    )
+    FILE_NAME_EXCLUDE_ALL_TOKENS = "Ignorar com E (todos os tokens)"
+    FILE_NAME_EXCLUDE_ALL_TOKENS_DESC = (
+        "Quando marcado, o arquivo só será ignorado se contiver todos os tokens "
+        "de exclusão. Desmarcado, basta conter um."
+    )
     FILE_TYPE_SELECTION_DESC = (
         "Marque para incluir arquivos deste formato na busca pela pasta selecionada."
     )

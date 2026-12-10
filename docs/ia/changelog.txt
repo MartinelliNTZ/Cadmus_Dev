@@ -1,3 +1,10 @@
+[3.1.0.55][10/12/2026 11:31] Opções de lógica E para filtros de tokens:
+   - Adicionada checkbox para fazer a busca de inclusão exigir todos os tokens informados.
+   - Adicionada checkbox para fazer a exclusão exigir todos os tokens informados.
+   - Com as checkboxes desmarcadas, os filtros continuam usando OU; a exclusão continua tendo prioridade sobre a inclusão.
+   - As duas opções passaram a ser persistidas nas preferências da ferramenta.
+   - Versão de distribuição incrementada de `3.1.0.54` para `3.1.0.55` e build de `6305` para `6306`.
+
 [3.1.0.54][10/12/2026 10:46] Filtros múltiplos de inclusão e exclusão no carregamento de pastas:
    - O campo superior passou a aceitar múltiplos tokens separados por ponto e vírgula e busca arquivos que contenham pelo menos um deles.
    - Adicionado campo inferior para ignorar arquivos que contenham qualquer um dos tokens informados, também separados por ponto e vírgula.

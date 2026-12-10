@@ -108,6 +108,16 @@ class LoadFolderLayersDialog(BasePluginMTL):
                     "description": STR.CREATE_PROJECT_BACKUP_IF_SAVED_DESC,
                     "default": True,
                 },
+                "include_tokens_all": {
+                    "label": STR.FILE_NAME_INCLUDE_ALL_TOKENS,
+                    "description": STR.FILE_NAME_INCLUDE_ALL_TOKENS_DESC,
+                    "default": False,
+                },
+                "exclude_tokens_all": {
+                    "label": STR.FILE_NAME_EXCLUDE_ALL_TOKENS,
+                    "description": STR.FILE_NAME_EXCLUDE_ALL_TOKENS_DESC,
+                    "default": False,
+                },
             },
             items_per_row=1,
             title=None,
@@ -229,6 +239,14 @@ class LoadFolderLayersDialog(BasePluginMTL):
             self.chk_options.set_checked(
                 "backup", self.preferences.get("backup", True)
             )
+            self.chk_options.set_checked(
+                "include_tokens_all",
+                self.preferences.get("include_tokens_all", False),
+            )
+            self.chk_options.set_checked(
+                "exclude_tokens_all",
+                self.preferences.get("exclude_tokens_all", False),
+            )
             self.filename_filter.set_value(
                 "filename_token", self.preferences.get("filename_token") or ""
             )
@@ -261,6 +279,12 @@ class LoadFolderLayersDialog(BasePluginMTL):
             self.preferences["preserve"] = self.chk_options.is_checked("preserve")
             self.preferences["lastfolder"] = self.chk_options.is_checked("lastfolder")
             self.preferences["backup"] = self.chk_options.is_checked("backup")
+            self.preferences["include_tokens_all"] = self.chk_options.is_checked(
+                "include_tokens_all"
+            )
+            self.preferences["exclude_tokens_all"] = self.chk_options.is_checked(
+                "exclude_tokens_all"
+            )
             self.preferences["filename_token"] = self.filename_filter.get_value(
                 "filename_token"
             ).strip()
@@ -320,6 +344,8 @@ class LoadFolderLayersDialog(BasePluginMTL):
             records,
             include_tokens=filename_tokens,
             exclude_tokens=excluded_tokens,
+            include_match_all=self.chk_options.is_checked("include_tokens_all"),
+            exclude_match_all=self.chk_options.is_checked("exclude_tokens_all"),
         )
 
         # decidir entre execução síncrona ou assíncrona baseado no número de arquivos
@@ -357,6 +383,8 @@ class LoadFolderLayersDialog(BasePluginMTL):
         records: list,
         include_tokens: str = "",
         exclude_tokens: str = "",
+        include_match_all: bool = False,
+        exclude_match_all: bool = False,
     ) -> list:
         """Filtra arquivos por tokens de inclusão e exclusão no nome."""
         normalized_include = self._split_filename_tokens(include_tokens)
@@ -368,19 +396,27 @@ class LoadFolderLayersDialog(BasePluginMTL):
         for record in records:
             filename = os.path.basename(str(record.get("path", "")))
             normalized_filename = filename.casefold()
-            if normalized_include and not any(
-                token in normalized_filename for token in normalized_include
-            ):
-                continue
-            if normalized_exclude and any(
-                token in normalized_filename for token in normalized_exclude
+            if normalized_include:
+                include_matches = (
+                    all(token in normalized_filename for token in normalized_include)
+                    if include_match_all
+                    else any(token in normalized_filename for token in normalized_include)
+                )
+                if not include_matches:
+                    continue
+            if normalized_exclude and (
+                all(token in normalized_filename for token in normalized_exclude)
+                if exclude_match_all
+                else any(token in normalized_filename for token in normalized_exclude)
             ):
                 continue
             filtered_records.append(record)
 
         self.logger.info(
             f"Filtros de nome (inclusao={len(normalized_include)}, "
-            f"exclusao={len(normalized_exclude)}) retornaram "
+            f"exclusao={len(normalized_exclude)}, "
+            f"inclusao_e={include_match_all}, exclusao_e={exclude_match_all}) "
+            f"retornaram "
             f"{len(filtered_records)} de {len(records)} registros",
             code="FILENAME_TOKEN_FILTER",
         )

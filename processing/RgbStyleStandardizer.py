@@ -6,6 +6,7 @@ from qgis.core import (
     QgsProcessingParameterBoolean,
     QgsProcessingParameterMultipleLayers,
     QgsProcessingParameterNumber,
+    QgsProcessingParameterRasterLayer,
 )
 
 from ..core.config.LogUtils import LogUtils
@@ -30,6 +31,7 @@ class RgbStyleStandardizer(BaseProcessingAlgorithm):
     logger = LogUtils(tool=TOOL_KEY, class_name="RgbStyleStandardizer", level="DEBUG")
 
     INPUT_RASTER = "INPUT_RASTER"
+    INPUT_RASTERS = "INPUT_RASTERS"
     LOWER_PCT = "LOWER_PCT"
     UPPER_PCT = "UPPER_PCT"
     DISPLAY_HELP = BaseProcessingAlgorithm.PARAM_DISPLAY_HELP
@@ -38,10 +40,18 @@ class RgbStyleStandardizer(BaseProcessingAlgorithm):
         self.logger.debug("Inicializando algoritmo RgbStyleStandardizer...")
         self.load_preferences()
 
-        input_rasters = QgsProcessingParameterMultipleLayers(
+        input_raster = QgsProcessingParameterRasterLayer(
             self.INPUT_RASTER,
+            STR.INPUT_RASTER_RGB,
+        )
+        input_raster.setHelp(STR.RGB_STYLE_INPUT_DESC)
+        self.addParameter(input_raster)
+
+        input_rasters = QgsProcessingParameterMultipleLayers(
+            self.INPUT_RASTERS,
             STR.INPUT_RASTERS_RGB,
             QgsProcessing.TypeRaster,
+            optional=True,
         )
         input_rasters.setHelp(STR.RGB_STYLE_INPUTS_DESC)
         self.addParameter(input_rasters)
@@ -80,9 +90,27 @@ class RgbStyleStandardizer(BaseProcessingAlgorithm):
         self.logger.debug("Iniciando processAlgorithm do RgbStyleStandardizer...")
 
         try:
-            rasters = self.parameterAsLayerList(params, self.INPUT_RASTER, context) or []
-            rasters = [raster for raster in rasters if raster and raster.isValid()]
-            if not rasters:
+            selected_rasters = self.parameterAsLayerList(
+                params,
+                self.INPUT_RASTERS,
+                context,
+            ) or []
+            selected_rasters = [
+                raster for raster in selected_rasters if raster and raster.isValid()
+            ]
+            current_raster = self.parameterAsRasterLayer(
+                params,
+                self.INPUT_RASTER,
+                context,
+            )
+
+            if selected_rasters:
+                rasters = selected_rasters
+                input_message = STR.RGB_INPUT_BATCH.format(count=len(rasters))
+            elif current_raster and current_raster.isValid():
+                rasters = [current_raster]
+                input_message = STR.RGB_INPUT_CURRENT
+            else:
                 raise QgsProcessingException(STR.RGB_NO_VALID_INPUTS)
 
             lower_pct = self.parameterAsDouble(params, self.LOWER_PCT, context)
@@ -96,6 +124,7 @@ class RgbStyleStandardizer(BaseProcessingAlgorithm):
                 feedback.pushInfo(
                     STR.RGB_BATCH_STARTED.format(count=len(rasters))
                 )
+                feedback.pushInfo(input_message)
             if feedback:
                 feedback.pushInfo("")
 
@@ -185,6 +214,15 @@ class RgbStyleStandardizer(BaseProcessingAlgorithm):
 
     def _process_raster(self, raster, lower_pct, upper_pct, feedback):
         """Aplica o estilo percentil a uma camada raster individual."""
+        band_count = raster.bandCount()
+        if band_count < 3:
+            raise QgsProcessingException(
+                STR.RGB_INSUFFICIENT_BANDS.format(
+                    name=raster.name() or raster.source(),
+                    count=band_count,
+                )
+            )
+
         raster_path = raster.source()
         alpha_band = RasterLayerMetrics.detect_alpha_band(
             raster_path,

@@ -32,7 +32,7 @@ class AboutDialog(BaseDialog):
 
             info_text = self.tr(
                 f"<b>{STR.VERSION}:</b> 3.1.0.41<br>"
-                f"<b>{STR.BUILD}:</b> 6306<br>"
+                f"<b>{STR.BUILD}:</b> 6309<br>"
                 f"<b>{STR.UPDATED_ON}:</b> 25 / 11 / 2026<br>"
                 f"<b>{STR.CREATED_ON}:</b> 9 / 12 / 2024<br>"
                 f"<b>{STR.CREATOR}:</b> MTL Agricultura e Tecnologia<br>"

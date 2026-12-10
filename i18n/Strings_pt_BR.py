@@ -1644,11 +1644,14 @@ class Strings_pt_BR:
     INPUT_RASTERS_RGB = "Rasters RGB de entrada"
     RGB_STYLE_INPUT_DESC = (
         "Selecione um raster RGB multibanda. As três primeiras bandas serão usadas "
-        "para calcular o ajuste de visualização."
+        "para calcular o ajuste de visualização. A camada atual é selecionada por "
+        "padrão; a seleção em massa pode substituí-la."
     )
     RGB_STYLE_INPUTS_DESC = (
-        "Selecione um ou mais rasters RGB multibanda. As três primeiras bandas de "
-        "cada raster serão usadas para calcular o ajuste de visualização."
+        "Opcional. Selecione um ou mais rasters RGB multibanda para processamento em "
+        "massa. Se houver seleção, ela terá prioridade sobre o raster individual. As "
+        "três primeiras bandas de cada raster serão usadas para calcular o ajuste de "
+        "visualização."
     )
     LOWER_PERCENTILE = "Percentil inferior (%)"
     LOWER_PERCENTILE_DESC = (
@@ -1662,6 +1665,8 @@ class Strings_pt_BR:
     )
     RGB_STANDARDIZER_OUTPUT = "Raster RGB padronizado"
     RGB_BATCH_STARTED = "Iniciando a padronização de {count} raster(es)."
+    RGB_INPUT_CURRENT = "Usando a camada RGB individual selecionada."
+    RGB_INPUT_BATCH = "Usando seleção em massa com {count} raster(es)."
     RGB_BATCH_ITEM = "Processando raster {current}/{total}: {name}"
     RGB_ALPHA_MASK_APPLIED = (
         "Banda alfa {band} detectada; pixels alfa=0 serão ignorados nos percentis."
@@ -1671,6 +1676,10 @@ class Strings_pt_BR:
     RGB_BATCH_SUMMARY = (
         "Padronização concluída: {success} raster(es) processado(s), "
         "{failed} com falha."
+    )
+    RGB_INSUFFICIENT_BANDS = (
+        "O raster '{name}' não é RGB: possui {count} banda(s), mas são necessárias "
+        "pelo menos 3."
     )
     RGB_NO_VALID_INPUTS = "Nenhum raster RGB válido foi selecionado."
     RGB_BATCH_ALL_FAILED = "Nenhum raster pôde ser padronizado com sucesso."

@@ -1,3 +1,20 @@
+[3.1.0.58][10/12/2026 16:04] Validação de raster RGB no Padronizador:
+   - Adicionada validação para exigir pelo menos três bandas antes de gerar o estilo RGB.
+   - Camadas de uma banda, como NDVI, agora são rejeitadas com uma mensagem clara em vez de falharem no acesso à banda 2 do GDAL.
+   - Versão de distribuição incrementada de `3.1.0.57` para `3.1.0.58` e build de `6308` para `6309`.
+
+[3.1.0.57][10/12/2026 14:59] Camada individual obrigatória no Padronizador RGB:
+   - O raster individual voltou a ser obrigatório e permanece pré-selecionado pelo QGIS como camada atual.
+   - A seleção múltipla continua opcional e, quando preenchida, substitui automaticamente o raster individual.
+   - Não é necessário limpar o campo individual para executar o processamento em massa.
+   - Versão de distribuição incrementada de `3.1.0.56` para `3.1.0.57` e build de `6307` para `6308`.
+
+[3.1.0.56][10/12/2026 14:50] Fallback para camada individual no Padronizador RGB:
+   - Mantido o seletor de raster RGB individual para usar a camada atual por padrão.
+   - Adicionado seletor múltiplo opcional para processamento em massa.
+   - Quando a seleção múltipla contém rasters válidos, ela tem prioridade; quando está vazia, o raster individual é usado.
+   - Versão de distribuição incrementada de `3.1.0.55` para `3.1.0.56` e build de `6306` para `6307`.
+
 [3.1.0.55][10/12/2026 11:31] Opções de lógica E para filtros de tokens:
    - Adicionada checkbox para fazer a busca de inclusão exigir todos os tokens informados.
    - Adicionada checkbox para fazer a exclusão exigir todos os tokens informados.

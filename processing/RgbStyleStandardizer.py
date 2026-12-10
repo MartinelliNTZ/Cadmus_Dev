@@ -1,15 +1,17 @@
 # -*- coding: utf-8 -*-
 
 from qgis.core import (
+    QgsProcessing,
     QgsProcessingException,
     QgsProcessingParameterBoolean,
+    QgsProcessingParameterMultipleLayers,
     QgsProcessingParameterNumber,
-    QgsProcessingParameterRasterLayer,
 )
 
 from ..core.config.LogUtils import LogUtils
 from ..i18n.TranslationManager import STR
 from ..utils.ToolKeys import ToolKey
+from ..utils.raster.RasterLayerMetrics import RasterLayerMetrics
 from ..utils.raster.RasterLayerRendering import RasterLayerRendering
 from .BaseProcessingAlgorithm import BaseProcessingAlgorithm
 
@@ -17,8 +19,9 @@ from .BaseProcessingAlgorithm import BaseProcessingAlgorithm
 class RgbStyleStandardizer(BaseProcessingAlgorithm):
     """
     QgsProcessingAlgorithm: Aplica padronizacao de estilo por percentil
-    em um raster RGB multibanda. Calcula os percentis das 3 primeiras bandas,
-    gera estilo QML sidecar, salva copia em temp/styles e aplica na camada.
+    em um ou mais rasters RGB multibanda. Calcula os percentis das 3 primeiras
+    bandas, ignora pixels transparentes quando houver mascara alfa, gera estilo
+    QML sidecar e aplica o estilo em cada camada.
     """
 
     TOOL_KEY = ToolKey.RGB_STYLE_STANDARDIZER
@@ -35,11 +38,13 @@ class RgbStyleStandardizer(BaseProcessingAlgorithm):
         self.logger.debug("Inicializando algoritmo RgbStyleStandardizer...")
         self.load_preferences()
 
-        input_raster = QgsProcessingParameterRasterLayer(
-            self.INPUT_RASTER, STR.INPUT_RASTER_RGB
+        input_rasters = QgsProcessingParameterMultipleLayers(
+            self.INPUT_RASTER,
+            STR.INPUT_RASTERS_RGB,
+            QgsProcessing.TypeRaster,
         )
-        input_raster.setHelp(STR.RGB_STYLE_INPUT_DESC)
-        self.addParameter(input_raster)
+        input_rasters.setHelp(STR.RGB_STYLE_INPUTS_DESC)
+        self.addParameter(input_rasters)
 
         lower_pct = QgsProcessingParameterNumber(
             self.LOWER_PCT,
@@ -75,36 +80,79 @@ class RgbStyleStandardizer(BaseProcessingAlgorithm):
         self.logger.debug("Iniciando processAlgorithm do RgbStyleStandardizer...")
 
         try:
-            raster = self.parameterAsRasterLayer(params, self.INPUT_RASTER, context)
-            if not raster or not raster.isValid():
-                raise QgsProcessingException("Raster RGB invalido ou nao encontrado.")
+            rasters = self.parameterAsLayerList(params, self.INPUT_RASTER, context) or []
+            rasters = [raster for raster in rasters if raster and raster.isValid()]
+            if not rasters:
+                raise QgsProcessingException(STR.RGB_NO_VALID_INPUTS)
 
             lower_pct = self.parameterAsDouble(params, self.LOWER_PCT, context)
             upper_pct = self.parameterAsDouble(params, self.UPPER_PCT, context)
             display_help = self.parameterAsBool(params, self.DISPLAY_HELP, context)
 
-            raster_path = raster.source()
-
             # --- Banner inicial ---
             self._push_banner(feedback, "PADRONIZADOR DE ESTILO RGB - CADMUS")
-            self._push_info_line(feedback, "Raster", raster_path)
             self._push_info_line(feedback, "Percentis", f"{lower_pct}% - {upper_pct}%")
-            feedback.pushInfo("")
+            if feedback:
+                feedback.pushInfo(
+                    STR.RGB_BATCH_STARTED.format(count=len(rasters))
+                )
+            if feedback:
+                feedback.pushInfo("")
 
-            # --- Pipeline completo via RasterLayerRendering ---
-            result = RasterLayerRendering.generate_percentil_multiband_style(
-                raster_path=raster_path,
-                band_indices=[1, 2, 3],
-                lower_pct=lower_pct,
-                upper_pct=upper_pct,
-                alpha_band=-1,
-                opacity=1.0,
-                algorithm="StretchToMinimumMaximum",
-                layer=raster,
-                feedback=feedback,
-                tool_key=self.TOOL_KEY,
-            )
-            self.logger.debug(f"Resultado do processamento: {result}")
+            success_count = 0
+            failed_count = 0
+            total = len(rasters)
+
+            for index, raster in enumerate(rasters, start=1):
+                if feedback and feedback.isCanceled():
+                    break
+
+                raster_name = raster.name() or raster.source()
+                if feedback:
+                    feedback.pushInfo(
+                        STR.RGB_BATCH_ITEM.format(
+                            current=index,
+                            total=total,
+                            name=raster_name,
+                        )
+                    )
+
+                try:
+                    result = self._process_raster(
+                        raster=raster,
+                        lower_pct=lower_pct,
+                        upper_pct=upper_pct,
+                        feedback=feedback,
+                    )
+                    success_count += 1
+                    self.logger.debug(
+                        f"Resultado do processamento: {result}",
+                        raster=raster.source(),
+                    )
+                    if feedback:
+                        feedback.pushInfo(
+                            STR.RGB_BATCH_ITEM_SUCCESS.format(name=raster_name)
+                        )
+                except Exception as exc:
+                    failed_count += 1
+                    self.logger.exception(
+                        exc,
+                        code="RGB_STYLE_ITEM_ERROR",
+                        raster=raster.source(),
+                    )
+                    if feedback:
+                        feedback.reportError(
+                            STR.RGB_BATCH_ITEM_ERROR.format(
+                                name=raster_name,
+                                error=exc,
+                            )
+                        )
+
+                if feedback:
+                    feedback.setProgress(int(index * 100 / total))
+
+            if success_count == 0:
+                raise QgsProcessingException(STR.RGB_BATCH_ALL_FAILED)
 
             # --- Salvar preferencias ---
             self.prefs.update({
@@ -114,7 +162,13 @@ class RgbStyleStandardizer(BaseProcessingAlgorithm):
             })
             self.save_preferences()
 
-            feedback.pushInfo("Processamento concluido com sucesso.")
+            if feedback:
+                feedback.pushInfo(
+                    STR.RGB_BATCH_SUMMARY.format(
+                        success=success_count,
+                        failed=failed_count,
+                    )
+                )
             return {}
 
         except QgsProcessingException as e:
@@ -126,5 +180,31 @@ class RgbStyleStandardizer(BaseProcessingAlgorithm):
             raise QgsProcessingException(msg)
         except Exception as e:
             msg = f"Erro nao tratado em processAlgorithm: {e}"
-            self.logger.error(msg)
+            self.logger.exception(e, code="RGB_STYLE_PROCESS_ERROR")
             raise QgsProcessingException(msg)
+
+    def _process_raster(self, raster, lower_pct, upper_pct, feedback):
+        """Aplica o estilo percentil a uma camada raster individual."""
+        raster_path = raster.source()
+        alpha_band = RasterLayerMetrics.detect_alpha_band(
+            raster_path,
+            tool_key=self.TOOL_KEY,
+        )
+        if alpha_band is not None and feedback:
+            feedback.pushInfo(
+                STR.RGB_ALPHA_MASK_APPLIED.format(band=alpha_band)
+            )
+
+        return RasterLayerRendering.generate_percentil_multiband_style(
+            raster_path=raster_path,
+            band_indices=[1, 2, 3],
+            lower_pct=lower_pct,
+            upper_pct=upper_pct,
+            alpha_band=alpha_band if alpha_band is not None else -1,
+            valid_mask_band=alpha_band,
+            opacity=1.0,
+            algorithm="StretchToMinimumMaximum",
+            layer=raster,
+            feedback=feedback,
+            tool_key=self.TOOL_KEY,
+        )

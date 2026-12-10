@@ -1,3 +1,10 @@
+[3.1.0.53][10/12/2026 10:43] Padronização RGB em massa e tratamento de pixels transparentes:
+   - Padronizar Estilo RGB agora aceita múltiplas camadas raster em uma única execução.
+   - Cada camada recebe seu próprio estilo QML e o processamento continua nas demais quando uma camada falha.
+   - A detecção automática de banda alfa usa a interpretação GDAL ou máscaras binárias 0/1, 0/255 e 0/65535.
+   - Pixels com alfa igual a zero são excluídos do cálculo dos percentis, evitando que recortes levem o mínimo visual para zero.
+   - Versão de distribuição incrementada de `3.1.0.52` para `3.1.0.53` e build de `6303` para `6304`.
+
 [3.1.0.52][10/12/2026 10:30] Filtro opcional por token no carregamento de pastas e contador de build:
    - Adicionado campo `GridInputFields` para informar um token opcional no nome dos arquivos da ferramenta Carregar Pasta de Arquivos.
    - O carregamento agora considera somente arquivos cujo nome contenha o token informado, sem diferenciar maiúsculas de minúsculas; com o campo vazio, mantém o comportamento anterior.

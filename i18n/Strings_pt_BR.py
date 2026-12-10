@@ -1625,9 +1625,14 @@ class Strings_pt_BR:
    0.5 a 1.0  : Vegetacao densa e saudavel"""
     RGB_STYLE_STANDARDIZER_TITLE = "Padronizar Estilo RGB (Percentil)"
     INPUT_RASTER_RGB = "Raster RGB de entrada"
+    INPUT_RASTERS_RGB = "Rasters RGB de entrada"
     RGB_STYLE_INPUT_DESC = (
         "Selecione um raster RGB multibanda. As três primeiras bandas serão usadas "
         "para calcular o ajuste de visualização."
+    )
+    RGB_STYLE_INPUTS_DESC = (
+        "Selecione um ou mais rasters RGB multibanda. As três primeiras bandas de "
+        "cada raster serão usadas para calcular o ajuste de visualização."
     )
     LOWER_PERCENTILE = "Percentil inferior (%)"
     LOWER_PERCENTILE_DESC = (
@@ -1640,6 +1645,19 @@ class Strings_pt_BR:
         "contraste."
     )
     RGB_STANDARDIZER_OUTPUT = "Raster RGB padronizado"
+    RGB_BATCH_STARTED = "Iniciando a padronização de {count} raster(es)."
+    RGB_BATCH_ITEM = "Processando raster {current}/{total}: {name}"
+    RGB_ALPHA_MASK_APPLIED = (
+        "Banda alfa {band} detectada; pixels alfa=0 serão ignorados nos percentis."
+    )
+    RGB_BATCH_ITEM_SUCCESS = "Estilo RGB aplicado com sucesso: {name}"
+    RGB_BATCH_ITEM_ERROR = "Falha ao padronizar {name}: {error}"
+    RGB_BATCH_SUMMARY = (
+        "Padronização concluída: {success} raster(es) processado(s), "
+        "{failed} com falha."
+    )
+    RGB_NO_VALID_INPUTS = "Nenhum raster RGB válido foi selecionado."
+    RGB_BATCH_ALL_FAILED = "Nenhum raster pôde ser padronizado com sucesso."
     SEGMENTATION_MODE = "Modo de Segmentação"
     CURVE = "Curva"
     STRAIGHT = "Reta"

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 from ..ToolKeys import ToolKey
 from ...core.config.LogUtils import LogUtils
@@ -44,6 +44,7 @@ class RasterLayerMetrics:
         lower_pct: float = 2.0,
         upper_pct: float = 98.0,
         tool_key: str = ToolKey.UNTRACEABLE,
+        valid_mask_band: Optional[int] = None,
     ) -> Tuple[float, float]:
         """
         Calcula percentis de uma banda raster usando numpy.
@@ -57,6 +58,7 @@ class RasterLayerMetrics:
             lower_pct: Percentil inferior (ex: 2.0 = 2%)
             upper_pct: Percentil superior (ex: 98.0 = 98%)
             tool_key: Chave da ferramenta para logging
+            valid_mask_band: Banda opcional; pixels com valor zero sao ignorados.
 
         Returns:
             Tuple (p_lower, p_upper) com os valores dos percentis
@@ -68,7 +70,8 @@ class RasterLayerMetrics:
         logger = RasterLayerMetrics._get_logger(tool_key)
         logger.debug(
             f"get_band_percentiles: raster={raster_path}, band={band_index}, "
-            f"lower={lower_pct}%, upper={upper_pct}%"
+            f"lower={lower_pct}%, upper={upper_pct}%, "
+            f"valid_mask_band={valid_mask_band}"
         )
 
         if lower_pct >= upper_pct:
@@ -95,8 +98,31 @@ class RasterLayerMetrics:
                     f"Dados vazios na banda {band_index} de {raster_path}"
                 )
 
-            p_low = float(np.percentile(data, lower_pct))
-            p_high = float(np.percentile(data, upper_pct))
+            valid = np.isfinite(data)
+            nodata_value = band.GetNoDataValue()
+            if nodata_value is not None:
+                if np.isnan(nodata_value):
+                    valid &= ~np.isnan(data)
+                else:
+                    valid &= data != nodata_value
+
+            if valid_mask_band is not None:
+                mask_band = ds.GetRasterBand(valid_mask_band)
+                mask_data = mask_band.ReadAsArray()
+                if mask_data is None or mask_data.shape != data.shape:
+                    raise RuntimeError(
+                        f"Mascara invalida na banda {valid_mask_band} de {raster_path}"
+                    )
+                valid &= np.isfinite(mask_data) & (mask_data > 0)
+
+            filtered_data = data[valid]
+            if filtered_data.size == 0:
+                raise RuntimeError(
+                    f"Nenhum pixel valido na banda {band_index} de {raster_path}"
+                )
+
+            p_low = float(np.percentile(filtered_data, lower_pct))
+            p_high = float(np.percentile(filtered_data, upper_pct))
         finally:
             ds = None
 
@@ -104,6 +130,65 @@ class RasterLayerMetrics:
             f"get_band_percentiles: {lower_pct}%={p_low:.7f}, {upper_pct}%={p_high:.7f}"
         )
         return p_low, p_high
+
+    @staticmethod
+    def detect_alpha_band(
+        raster_path: str,
+        tool_key: str = ToolKey.UNTRACEABLE,
+    ) -> Optional[int]:
+        """Detecta banda alpha por interpretacao GDAL ou mascara binaria."""
+        logger = RasterLayerMetrics._get_logger(tool_key)
+
+        try:
+            import numpy as np
+            from osgeo import gdal, gdalconst
+
+            ds = gdal.Open(raster_path, gdal.GA_ReadOnly)
+            if ds is None:
+                return None
+
+            try:
+                alpha_interpretation = getattr(gdalconst, "GCI_AlphaBand", None)
+                if alpha_interpretation is not None:
+                    for band_index in range(1, ds.RasterCount + 1):
+                        band = ds.GetRasterBand(band_index)
+                        if band.GetColorInterpretation() == alpha_interpretation:
+                            logger.info(
+                                f"Banda alpha detectada por interpretacao GDAL: "
+                                f"{band_index}"
+                            )
+                            return band_index
+
+                if ds.RasterCount < 4:
+                    return None
+
+                candidate = ds.GetRasterBand(4).ReadAsArray()
+                if candidate is None or candidate.size == 0:
+                    return None
+
+                values = candidate[np.isfinite(candidate)]
+                if values.size == 0:
+                    return None
+
+                unique_values = np.unique(values)
+                max_value = int(unique_values[-1])
+                is_binary_alpha = (
+                    unique_values.size <= 8
+                    and int(unique_values[0]) == 0
+                    and max_value in (1, 255, 65535)
+                )
+                if is_binary_alpha:
+                    logger.info(
+                        "Banda 4 detectada como mascara alpha binaria "
+                        f"(max={max_value})"
+                    )
+                    return 4
+            finally:
+                ds = None
+        except Exception as exc:
+            logger.warning(f"Falha ao detectar banda alpha: {exc}")
+
+        return None
 
     # ------------------------------------------------------------------
     # Min/Max global entre múltiplos rasters/valores
@@ -151,6 +236,7 @@ class RasterLayerMetrics:
         lower_pct: float = 2.0,
         upper_pct: float = 98.0,
         tool_key: str = ToolKey.UNTRACEABLE,
+        valid_mask_band: Optional[int] = None,
     ) -> Tuple[float, float]:
         """
         Calcula min/max global a partir de múltiplos pares (raster_path, band_index).
@@ -162,6 +248,7 @@ class RasterLayerMetrics:
             lower_pct: Percentil inferior
             upper_pct: Percentil superior
             tool_key: Chave da ferramenta para logging
+            valid_mask_band: Banda opcional usada para excluir pixels invalidos.
 
         Returns:
             Tuple (global_min, global_max)
@@ -178,7 +265,12 @@ class RasterLayerMetrics:
         percentiles = []
         for raster_path, band_index in raster_band_tuples:
             p_low, p_high = RasterLayerMetrics.get_band_percentiles(
-                raster_path, band_index, lower_pct, upper_pct, tool_key
+                raster_path,
+                band_index,
+                lower_pct,
+                upper_pct,
+                tool_key,
+                valid_mask_band,
             )
             percentiles.append((p_low, p_high))
 

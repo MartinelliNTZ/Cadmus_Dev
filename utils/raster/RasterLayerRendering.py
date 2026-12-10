@@ -189,6 +189,7 @@ class RasterLayerRendering:
         min_value: Optional[float] = None,
         max_value: Optional[float] = None,
         alpha_band: int = -1,
+        valid_mask_band: Optional[int] = None,
         opacity: float = 1.0,
         algorithm: str = "StretchToMinimumMaximum",
         layer: Optional[QgsRasterLayer] = None,
@@ -213,6 +214,7 @@ class RasterLayerRendering:
             min_value: Valor mínimo pré-calculado (se None, calcula via percentis)
             max_value: Valor máximo pré-calculado (se None, calcula via percentis)
             alpha_band: Número da banda alpha (-1 = none)
+            valid_mask_band: Banda opcional; pixels com valor zero são ignorados.
             opacity: Opacidade do raster (0.0 a 1.0)
             algorithm: Algoritmo de contraste
             layer: QgsRasterLayer opcional para aplicar estilo in-place
@@ -253,6 +255,7 @@ class RasterLayerRendering:
                 lower_pct=lower_pct,
                 upper_pct=upper_pct,
                 tool_key=tool_key,
+                valid_mask_band=valid_mask_band,
             )
             global_min, global_max = min_max
             if feedback:

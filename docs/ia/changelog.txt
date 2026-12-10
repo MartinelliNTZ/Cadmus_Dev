@@ -1,3 +1,10 @@
+[3.1.0.54][10/12/2026 10:46] Filtros múltiplos de inclusão e exclusão no carregamento de pastas:
+   - O campo superior passou a aceitar múltiplos tokens separados por ponto e vírgula e busca arquivos que contenham pelo menos um deles.
+   - Adicionado campo inferior para ignorar arquivos que contenham qualquer um dos tokens informados, também separados por ponto e vírgula.
+   - Quando os dois filtros são usados, a exclusão tem prioridade sobre a inclusão.
+   - Os dois filtros são persistidos nas preferências da ferramenta.
+   - Versão de distribuição incrementada de `3.1.0.53` para `3.1.0.54` e build de `6304` para `6305`.
+
 [3.1.0.53][10/12/2026 10:43] Padronização RGB em massa e tratamento de pixels transparentes:
    - Padronizar Estilo RGB agora aceita múltiplas camadas raster em uma única execução.
    - Cada camada recebe seu próprio estilo QML e o processamento continua nas demais quando uma camada falha.

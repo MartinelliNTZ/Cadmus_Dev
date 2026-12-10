@@ -285,12 +285,18 @@ class Strings_pt_BR:
     CREATE_PROJECT_BACKUP_IF_SAVED_DESC = (
         "Antes de carregar os arquivos, cria uma cópia do projeto atual se ele já estiver salvo."
     )
-    FILE_NAME_TOKEN = "Token no nome do arquivo"
+    FILE_NAME_TOKEN = "Tokens para buscar"
     FILE_NAME_TOKEN_DESC = (
-        "Opcional. Carrega somente os arquivos cujo nome contenha este token. "
-        "Por exemplo, B4 encontra arquivos como cena_B4.tif."
+        "Opcional. Carrega somente os arquivos cujo nome contenha pelo menos um "
+        "dos tokens informados. Separe múltiplos tokens por ponto e vírgula."
     )
-    FILE_NAME_TOKEN_PLACEHOLDER = "Ex.: B4"
+    FILE_NAME_TOKEN_PLACEHOLDER = "Ex.: B4;B8"
+    FILE_NAME_EXCLUDE_TOKENS = "Tokens para ignorar"
+    FILE_NAME_EXCLUDE_TOKENS_DESC = (
+        "Opcional. Ignora qualquer arquivo cujo nome contenha um dos tokens "
+        "informados. Separe múltiplos tokens por ponto e vírgula."
+    )
+    FILE_NAME_EXCLUDE_TOKENS_PLACEHOLDER = "Ex.: QA;TEMP"
     FILE_TYPE_SELECTION_DESC = (
         "Marque para incluir arquivos deste formato na busca pela pasta selecionada."
     )

@@ -39,7 +39,9 @@ from core.services.PackageManager import PackageManager
 # Se vazia "", nenhuma chave é adicionada
 DISTRIBUTION_KEY = "6U5D9-4H0J8-6P1U4"
 # Fonte única da versão. metadata.txt e AboutDialog.py são atualizados pelo build.
-VERSION = "3.1.0.51"
+VERSION = "3.1.0.52"
+# Contador incremental de execuções da distribuição.
+BUILD = 6303
 VERSION_PATTERN = r"\d+(?:\.\d+)+"
 
 # Nome do arquivo de saída (sem extensão) — extensão .dist
@@ -526,7 +528,7 @@ class BuildDistribution:
     def _update_version_files(self):
         """
         Atualiza a versão nos arquivos metadata.txt e AboutDialog.py
-        com base no valor da constante VERSION definida neste script.
+        com base nos valores VERSION e BUILD definidos neste script.
 
         Returns:
             bool: True quando os dois arquivos foram sincronizados ou já
@@ -596,6 +598,18 @@ class BuildDistribution:
                     new_content,
                     count=1,
                 )
+                new_content, build_replacements = re.subn(
+                    rf'(STR\.BUILD.*?</b>\s*)\d+',
+                    rf'\g<1>{BUILD}',
+                    new_content,
+                    count=1,
+                )
+                if build_replacements != 1:
+                    sync_ok = False
+                    print(
+                        "[BuildDistribution]   ERRO: campo STR.BUILD não encontrado "
+                        "em AboutDialog.py."
+                    )
                 about_new_content = new_content
         else:
             sync_ok = False
@@ -614,7 +628,7 @@ class BuildDistribution:
             about_path.write_text(about_new_content, encoding="utf-8")
             print(
                 f"[BuildDistribution]   AboutDialog.py -> version={VERSION}, "
-                f"updated={date_str}"
+                f"build={BUILD}, updated={date_str}"
             )
         else:
             print("[BuildDistribution]   AboutDialog.py já está atualizado.")

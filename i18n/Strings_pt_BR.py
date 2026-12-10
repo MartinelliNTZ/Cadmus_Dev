@@ -16,6 +16,7 @@ class Strings_pt_BR:
     # About
     ABOUT_CADMUS = "Sobre o Cadmus"
     VERSION = "Versão"
+    BUILD = "Build"
     UPDATED_ON = "Atualizada em"
     CREATED_ON = "Criado em"
     CREATOR = "Criador"
@@ -284,6 +285,12 @@ class Strings_pt_BR:
     CREATE_PROJECT_BACKUP_IF_SAVED_DESC = (
         "Antes de carregar os arquivos, cria uma cópia do projeto atual se ele já estiver salvo."
     )
+    FILE_NAME_TOKEN = "Token no nome do arquivo"
+    FILE_NAME_TOKEN_DESC = (
+        "Opcional. Carrega somente os arquivos cujo nome contenha este token. "
+        "Por exemplo, B4 encontra arquivos como cena_B4.tif."
+    )
+    FILE_NAME_TOKEN_PLACEHOLDER = "Ex.: B4"
     FILE_TYPE_SELECTION_DESC = (
         "Marque para incluir arquivos deste formato na busca pela pasta selecionada."
     )

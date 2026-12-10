@@ -15,6 +15,7 @@ from ..i18n.TranslationManager import STR
 from ..resources.widgets.grid.GridComplexSelector import GridComplexSelector
 from ..resources.widgets.grid.GridCheckbox import GridCheckbox
 from ..resources.widgets.grid.GridExecutionButtons import GridExecutionButtons
+from ..resources.widgets.grid.GridInputFields import GridInputFields
 from ..resources.widgets.CollapsibleParametersWidget import CollapsibleParametersWidget
 
 
@@ -115,6 +116,21 @@ class LoadFolderLayersDialog(BasePluginMTL):
         )
         self.layout.addWidget(self.chk_options)
 
+        self.filename_filter = GridInputFields(
+            config={
+                "filename_token": {
+                    "label": STR.FILE_NAME_TOKEN,
+                    "description": STR.FILE_NAME_TOKEN_DESC,
+                    "placeholder": STR.FILE_NAME_TOKEN_PLACEHOLDER,
+                    "default": "",
+                },
+            },
+            title=None,
+            separator_bottom=True,
+            parent=self,
+        )
+        self.layout.addWidget(self.filename_filter)
+
         # ── 3. Tipos de arquivo (Collapsible + GridCheckbox com botões) ──
         self.coll_widget = CollapsibleParametersWidget(
             title=STR.FILE_TYPES,
@@ -207,6 +223,9 @@ class LoadFolderLayersDialog(BasePluginMTL):
             self.chk_options.set_checked(
                 "backup", self.preferences.get("backup", True)
             )
+            self.filename_filter.set_value(
+                "filename_token", self.preferences.get("filename_token") or ""
+            )
 
             # backup só se projeto salvo
             if not QgsProject.instance().fileName():
@@ -232,6 +251,9 @@ class LoadFolderLayersDialog(BasePluginMTL):
             self.preferences["preserve"] = self.chk_options.is_checked("preserve")
             self.preferences["lastfolder"] = self.chk_options.is_checked("lastfolder")
             self.preferences["backup"] = self.chk_options.is_checked("backup")
+            self.preferences["filename_token"] = self.filename_filter.get_value(
+                "filename_token"
+            ).strip()
             self.preferences["window_width"] = self.width()
             self.preferences["window_height"] = self.height()
             self.preferences["types_expanded"] = self.coll_widget.is_expanded()
@@ -277,6 +299,9 @@ class LoadFolderLayersDialog(BasePluginMTL):
             f"scan_folder retornou {len(records)} registros", code="SCAN_COMPLETE"
         )
 
+        filename_token = self.filename_filter.get_value("filename_token").strip()
+        records = self._filter_records_by_token(records, filename_token)
+
         # decidir entre execução síncrona ou assíncrona baseado no número de arquivos
         total_files = len(records)
         if total_files > self.ASYNC_THRESHOLD:
@@ -297,6 +322,25 @@ class LoadFolderLayersDialog(BasePluginMTL):
             return self._run_sync_pipeline(
                 folder=folder, records=records, backup_file=backup_file
             )
+
+    def _filter_records_by_token(self, records: list, token: str) -> list:
+        """Filtra registros pelo token contido no nome do arquivo."""
+        normalized_token = (token or "").casefold()
+        if not normalized_token:
+            return records
+
+        filtered_records = []
+        for record in records:
+            filename = os.path.basename(str(record.get("path", "")))
+            if normalized_token in filename.casefold():
+                filtered_records.append(record)
+
+        self.logger.info(
+            f"Filtro de token '{token}' retornou {len(filtered_records)} de "
+            f"{len(records)} registros",
+            code="FILENAME_TOKEN_FILTER",
+        )
+        return filtered_records
 
     def _run_sync_pipeline(self, folder: str, records: list, backup_file: str = None):
         """Executa o carregamento de forma síncrona."""

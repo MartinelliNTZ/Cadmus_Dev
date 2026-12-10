@@ -1,3 +1,10 @@
+[3.1.0.52][10/12/2026 10:30] Filtro opcional por token no carregamento de pastas e contador de build:
+   - Adicionado campo `GridInputFields` para informar um token opcional no nome dos arquivos da ferramenta Carregar Pasta de Arquivos.
+   - O carregamento agora considera somente arquivos cujo nome contenha o token informado, sem diferenciar maiúsculas de minúsculas; com o campo vazio, mantém o comportamento anterior.
+   - O token passou a ser persistido nas preferências da ferramenta.
+   - O diálogo Sobre passou a exibir a build `6303`, e o processo oficial de distribuição passou a sincronizar esse valor.
+   - Versão de distribuição incrementada de `3.1.0.51` para `3.1.0.52` somente em `build_distribution.py`.
+
 [3.1.0.51][05/12/2026] Auditoria estática de QA do plugin:
    - Criado `docs/SoftwareQaAudit.md` com falhas, riscos, evidências, correções recomendadas e matriz de testes.
    - Registrados riscos críticos de segurança, thread-safety QGIS, padronização RGB, APIs incompletas e qualidade de empacotamento.

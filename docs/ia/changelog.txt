@@ -1,3 +1,8 @@
+[3.1.0.51][05/12/2026] Auditoria estática de QA do plugin:
+   - Criado `docs/SoftwareQaAudit.md` com falhas, riscos, evidências, correções recomendadas e matriz de testes.
+   - Registrados riscos críticos de segurança, thread-safety QGIS, padronização RGB, APIs incompletas e qualidade de empacotamento.
+   - Versão de distribuição incrementada de `3.1.0.50` para `3.1.0.51` somente em `build_distribution.py`.
+
 [3.1.0.50][02/12/2026] Correção do caminho do contrato obrigatório:
    - Todas as instruções operacionais passaram a apontar para `docs/skills/SKILL_PLUGIN_CONTRACT.md`.
    - Referências históricas em `docs/ia/ChangeOld` foram preservadas sem alteração.
